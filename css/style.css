@@ -1,0 +1,54 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f4f6f9; color: #333; line-height: 1.6; }
+.container { width: 92%; max-width: 1100px; margin: 25px auto; }
+
+/* Navbar */
+.navbar { background: #0b3c5d; color: white; padding: 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.navbar .container { display: flex; justify-content: space-between; align-items: center; margin: 0 auto; }
+.navbar a { color: #fff; text-decoration: none; margin-left: 15px; font-weight: 500; }
+.navbar a:hover { color: #328cc1; }
+.navbar .brand { font-size: 1.25rem; font-weight: bold; }
+.user-badge { background: #1d2731; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; margin-right: 10px; }
+
+/* Cards & Layout */
+.card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.card-header { border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+
+/* Forms & Inputs */
+.form-group { margin-bottom: 18px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+input[type="text"], input[type="email"], input[type="password"], select, textarea {
+    width: 100%; padding: 10px; border: 1px solid #ccd1d9; border-radius: 6px; font-size: 1rem;
+}
+textarea { resize: vertical; min-height: 120px; }
+
+/* Buttons */
+.btn { display: inline-block; padding: 9px 18px; border: none; border-radius: 6px; font-size: 0.95rem; cursor: pointer; text-decoration: none; font-weight: 600; text-align: center; }
+.btn-primary { background: #0b3c5d; color: white; }
+.btn-primary:hover { background: #082d46; }
+.btn-success { background: #28a745; color: white; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-secondary { background: #6c757d; color: white; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e9ecef; }
+th { background: #f8f9fa; font-weight: 600; color: #495057; }
+tr:hover { background-color: #f8fafc; }
+
+/* Status Badges */
+.badge { padding: 5px 10px; border-radius: 15px; font-size: 0.82rem; font-weight: bold; display: inline-block; }
+.badge-open { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.badge-in-progress { background: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+.badge-closed { background: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+
+/* Alerts */
+.alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.95rem; }
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-info { background: #e8f4fd; color: #0b3c5d; border: 1px solid #d0e8fc; }
+
+/* Thread & Messages */
+.thread-msg { border-left: 4px solid #0b3c5d; background: #f9fbfd; padding: 15px; border-radius: 0 6px 6px 0; margin-bottom: 15px; }
+.thread-msg.admin-reply { border-left-color: #28a745; background: #f6fcf7; }
+.msg-meta { font-size: 0.85rem; color: #6c757d; margin-bottom: 8px; display: flex; justify-content: space-between; }

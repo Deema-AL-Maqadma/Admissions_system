@@ -17,17 +17,19 @@ if (session_status() === PHP_SESSION_NONE) {
         <div class="brand">
             <a href="index.php">🎓 Al-Aqsa Admissions Portal</a>
         </div>
-        <div>
+        <div class="nav-links">
             <?php if (isset($_SESSION['user_id'])): ?>
                 <?php if ($_SESSION['role'] === 'admin'): ?>
                     <a href="admin_dashboard.php">Admin Dashboard</a>
                 <?php else: ?>
                     <a href="student_dashboard.php">My Tickets</a>
-                    <a href="create_ticket.php">+ New Ticket</a>
+                    <a href="create_ticket.php" style="color: #48bb78; font-weight: bold;">+ New Ticket</a>
                 <?php endif; ?>
                 <a href="profile.php">Profile</a>
-                <span class="user-badge"><?php echo htmlspecialchars($_SESSION['user_name']); ?> (<?php echo ucfirst($_SESSION['role']); ?>)</span>
-                <a href="logout.php" style="color: #ffb4b4;">Logout</a>
+                <span class="user-pill">
+                    <?= htmlspecialchars($_SESSION['user_name'] ?? 'User') ?> (<?= ucfirst($_SESSION['role'] ?? '') ?>)
+                </span>
+                <a href="logout.php" style="color: #fca5a5;">Logout</a>
             <?php else: ?>
                 <a href="login.php">Login</a>
                 <a href="register.php">Register</a>
@@ -35,4 +37,6 @@ if (session_status() === PHP_SESSION_NONE) {
         </div>
     </div>
 </nav>
-<div class="container">
+
+<div class="main-content">
+    <div class="container">

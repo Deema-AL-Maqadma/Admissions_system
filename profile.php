@@ -1,11 +1,10 @@
-
 <?php
 require_once __DIR__ . '/config/Database.php';
 require_once __DIR__ . '/classes/User.php';
 
 session_start();
 
-// حماية الصفحة: تمنع غير المسجلين من الدخول
+// حماية الصفحة للمسجلين فقط
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
@@ -21,7 +20,7 @@ $user   = $userModel->getById($userId);
 $errorMessage   = '';
 $successMessage = '';
 
-// معالجة تحديث البيانات الشخصية
+// معالجة تحديث الملف الشخصي
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $firstName   = trim($_POST['first_name'] ?? '');
     $lastName    = trim($_POST['last_name'] ?? '');
@@ -32,12 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage = 'First name, last name, and email are required.';
     } else {
         try {
-            // تحديث بيانات المستخدم في قاعدة البيانات
+            // تحديث بيانات المستخدم
             $userModel->updateProfile($userId, $firstName, $lastName, $email, $newPassword);
             $_SESSION['user_name']  = $firstName . ' ' . $lastName;
             $_SESSION['user_email'] = $email;
             $user = $userModel->getById($userId);
-            $successMessage = 'Profile updated successfully!';
+            $successMessage = 'Profile updated successfully / تم تحديث البيانات بنجاح';
         } catch (Exception $e) {
             $errorMessage = $e->getMessage();
         }
@@ -50,7 +49,10 @@ require_once __DIR__ . '/includes/header.php';
 <!-- واجهة تعديل الملف الشخصي -->
 <div class="card card-form">
     <div class="card-header">
-        <h2>Edit Profile</h2>
+        <div>
+            <h2>Edit Profile</h2>
+            <p class="card-subtitle">تعديل الملف الشخصي</p>
+        </div>
         <span class="badge badge-in-progress"><?= ucfirst($_SESSION['role']) ?></span>
     </div>
 
@@ -61,25 +63,24 @@ require_once __DIR__ . '/includes/header.php';
         <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
     <?php endif; ?>
 
-    <!-- نموذج تعديل الاسم والبريد وكلمة المرور -->
     <form method="POST" action="">
         <div class="form-group">
-            <label for="first_name">First Name</label>
+            <label for="first_name">First Name / الاسم الأول</label>
             <input type="text" id="first_name" name="first_name" required value="<?= htmlspecialchars($user['first_name']) ?>">
         </div>
         <div class="form-group">
-            <label for="last_name">Last Name</label>
+            <label for="last_name">Last Name / اسم العائلة</label>
             <input type="text" id="last_name" name="last_name" required value="<?= htmlspecialchars($user['last_name']) ?>">
         </div>
         <div class="form-group">
-            <label for="email">Email Address</label>
+            <label for="email">Email Address / البريد الإلكتروني</label>
             <input type="email" id="email" name="email" required value="<?= htmlspecialchars($user['email']) ?>">
         </div>
         <div class="form-group">
-            <label for="new_password">New Password (Leave blank to keep current)</label>
+            <label for="new_password">New Password <span class="label-sub">(Leave blank to keep current / اتركها فارغة للإبقاء على الحالية)</span></label>
             <input type="password" id="new_password" name="new_password" placeholder="••••••••">
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes / حفظ التعديلات</button>
     </form>
 </div>
 

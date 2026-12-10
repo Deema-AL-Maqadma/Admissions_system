@@ -12,20 +12,20 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
 
 $errorMessage = '';
 
-// معالجة فتح تذكرة جديدة عند إرسال النموذج
+// معالجة إرسال التذكرة الجديدة
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $subject  = trim($_POST['subject'] ?? '');
     $category = trim($_POST['category'] ?? '');
     $question = trim($_POST['question'] ?? '');
 
     if (empty($subject) || empty($category) || empty($question)) {
-        $errorMessage = 'Please complete all required fields.';
+        $errorMessage = 'Please complete all required fields / يرجى تعبئة جميع الحقول';
     } else {
         $database    = new Database();
         $db          = $database->getConnection();
         $ticketModel = new Ticket($db);
 
-        // إنشاء التذكرة بحالة مفتوحة وتسجيل الحدث في السجل
+        // فتح التذكرة وتسجيل الحدث في Log
         $newTicketId = $ticketModel->open((int) $_SESSION['user_id'], $subject, $category, $question);
         if ($newTicketId) {
             header("Location: view_ticket.php?id=" . $newTicketId . "&created=1");
@@ -39,40 +39,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- واجهة تقديم التذكرة بحجم متناسق ومريح -->
+<!-- واجهة إرسال استفسار جديد -->
 <div class="card card-form">
     <div class="card-header">
-        <h2>Submit Admissions Inquiry</h2>
-        <a href="student_dashboard.php" class="btn btn-secondary" style="font-size: 0.8rem;">&larr; Back</a>
+        <div>
+            <h2>Submit Admissions Inquiry</h2>
+            <p class="card-subtitle">تقديم طلب واستفسار إلى عمادة القبول والتسجيل</p>
+        </div>
+        <a href="student_dashboard.php" class="btn btn-secondary btn-sm">&larr; Back / رجوع</a>
     </div>
 
     <?php if ($errorMessage): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($errorMessage) ?></div>
     <?php endif; ?>
 
-    <!-- نموذج بيانات الاستفسار والتصنيف والسؤال -->
     <form method="POST" action="">
         <div class="form-group">
-            <label for="subject">Subject / Summary *</label>
-            <input type="text" id="subject" name="subject" placeholder="e.g., Missing Official Transcript" required value="<?= htmlspecialchars($_POST['subject'] ?? '') ?>">
+            <label for="subject">Subject / Summary * (عنوان الاستفسار)</label>
+            <input type="text" id="subject" name="subject" placeholder="e.g., Missing Official High School Transcript" required value="<?= htmlspecialchars($_POST['subject'] ?? '') ?>">
         </div>
 
         <div class="form-group">
-            <label for="category">Category *</label>
+            <label for="category">Inquiry Category * (تصنيف الاستفسار)</label>
             <select id="category" name="category" required>
-                <option value="">Choose Category</option>
-                <option value="registration" <?= (isset($_POST['category']) && $_POST['category'] === 'registration') ? 'selected' : '' ?>>Course / Registration</option>
-                <option value="documents" <?= (isset($_POST['category']) && $_POST['category'] === 'documents') ? 'selected' : '' ?>>Documents & Certificates</option>
-                <option value="general" <?= (isset($_POST['category']) && $_POST['category'] === 'general') ? 'selected' : '' ?>>General Inquiry</option>
+                <option value="">-- Choose Category / اختر التصنيف --</option>
+                <option value="registration" <?= (isset($_POST['category']) && $_POST['category'] === 'registration') ? 'selected' : '' ?>>Course / Registration (تسجيل الفصول والمواد)</option>
+                <option value="documents" <?= (isset($_POST['category']) && $_POST['category'] === 'documents') ? 'selected' : '' ?>>Documents & Certificates (شهادات وأوراق ثبوتية)</option>
+                <option value="general" <?= (isset($_POST['category']) && $_POST['category'] === 'general') ? 'selected' : '' ?>>General Inquiry (استفسار عام)</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="question">Inquiry Details *</label>
-            <textarea id="question" name="question" placeholder="Explain your question clearly so staff can help you..." required><?= htmlspecialchars($_POST['question'] ?? '') ?></textarea>
+            <label for="question">Your Question Details * (تفاصيل السؤال والاستفسار)</label>
+            <textarea id="question" name="question" placeholder="Describe your inquiry clearly so Admissions staff can assist you..." required><?= htmlspecialchars($_POST['question'] ?? '') ?></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Inquiry &rarr;</button>
+        <button type="submit" class="btn btn-primary btn-block">Submit Inquiry Ticket &rarr; / إرسال التذكرة</button>
     </form>
 </div>
 

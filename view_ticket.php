@@ -5,7 +5,7 @@ require_once __DIR__ . '/classes/TicketReply.php';
 
 session_start();
 
-// التحقق من تسجيل الدخول
+// فحص تسجيل الدخول
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
@@ -22,18 +22,18 @@ $ticket = $ticketModel->getById($ticketId);
 
 // التحقق من وجود التذكرة
 if (!$ticket) {
-    die("<div style='font-family:sans-serif; margin:40px; color:red;'><h2>Error:</h2>Ticket not found! <a href='index.php'>Go Home</a></div>");
+    die("<div class='container'><div class='alert alert-danger'>Ticket not found! <a href='index.php'>Return Home</a></div></div>");
 }
 
 // فحص الملكية: منع الطالب من الاطلاع على تذاكر غيره
 if ($_SESSION['role'] === 'student' && (int)$ticket['user_id'] !== (int)$_SESSION['user_id']) {
-    die("<div style='font-family:sans-serif; margin:40px; color:#721c24; background:#f8d7da; padding:18px; border-radius:6px;'><h2>403 Forbidden:</h2>You are not authorized to view this ticket. <a href='student_dashboard.php'>Back to My Tickets</a></div>");
+    die("<div class='container'><div class='alert alert-danger'>403 Forbidden: You are not authorized to view this ticket. <a href='student_dashboard.php'>Back to My Tickets</a></div></div>");
 }
 
 $errorMessage   = '';
 $successMessage = '';
 
-// معالجة إغلاق التذكرة من قبل موظف القبول فقط
+// معالجة إغلاق التذكرة من قبل موظف القبول
 if (isset($_POST['close_ticket'])) {
     if ($_SESSION['role'] === 'admin') {
         if ($ticketModel->close($ticketId, (int) $_SESSION['user_id'])) {
@@ -67,12 +67,11 @@ $replies = $replyModel->getThread($ticketId);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- بطاقة تفاصيل التذكرة والمحادثة -->
 <div class="card">
     <div class="card-header">
         <div>
             <h2>Ticket #<?= $ticket['id'] ?>: <?= htmlspecialchars($ticket['subject']) ?></h2>
-            <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
+            <p class="card-subtitle">
                 Category: <strong><?= ucfirst(htmlspecialchars($ticket['category'])) ?></strong> | 
                 Student: <strong><?= htmlspecialchars($ticket['first_name'] . ' ' . $ticket['last_name']) ?></strong> | 
                 Date: <strong><?= date('Y-m-d H:i', strtotime($ticket['created_at'])) ?></strong>
@@ -87,10 +86,10 @@ require_once __DIR__ . '/includes/header.php';
                 <span class="badge badge-closed">Closed</span>
             <?php endif; ?>
 
-            <!-- زر إغلاق التذكرة للمسؤول فقط -->
+            <!-- زر إغلاق التذكرة للآدمن فقط -->
             <?php if ($_SESSION['role'] === 'admin' && $ticket['status'] !== 'Closed'): ?>
                 <form method="POST" action="" style="display:inline-block; margin-left: 8px;" onsubmit="return confirm('Close this inquiry ticket? No further replies will be accepted.');">
-                    <button type="submit" name="close_ticket" class="btn btn-danger" style="padding: 4px 10px; font-size: 0.8rem;">Close Ticket</button>
+                    <button type="submit" name="close_ticket" class="btn btn-danger btn-sm">Close Ticket</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -106,24 +105,26 @@ require_once __DIR__ . '/includes/header.php';
         <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
     <?php endif; ?>
 
-    <!-- نص الاستفسار الأصلي للطالب -->
-    <div style="background: #f1f5f9; padding: 14px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #0b3c5d;">
-        <h4 style="color: #0b3c5d; margin-bottom: 6px; font-size: 0.95rem;">Original Question:</h4>
-        <p style="white-space: pre-wrap; font-size: 0.92rem;"><?= htmlspecialchars($ticket['question']) ?></p>
+    <!-- نص الاستفسار الأصلي المنسق بالكامل في CSS -->
+    <div class="inquiry-box">
+        <div class="inquiry-title">Original Inquiry (الاستفسار الأصلي):</div>
+        <div class="inquiry-text"><?= htmlspecialchars($ticket['question']) ?></div>
     </div>
 
     <!-- سلسلة الردود المتبادلة -->
-    <h3 style="font-size: 1.05rem; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">Conversation Thread</h3>
+    <h3 style="font-size: 1.05rem; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; color: var(--crimson-deep);">
+        Conversation Thread (سلسلة الردود)
+    </h3>
 
     <?php if (empty($replies)): ?>
-        <p style="color: #94a3b8; font-style: italic; margin-bottom: 16px;">No replies in this conversation yet.</p>
+        <p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">No replies in this conversation yet.</p>
     <?php else: ?>
         <?php foreach ($replies as $reply): ?>
-            <div style="background: <?= $reply['role'] === 'admin' ? '#f0fdf4' : '#ffffff' ?>; border: 1px solid <?= $reply['role'] === 'admin' ? '#bbf7d0' : '#e2e8f0' ?>; padding: 12px; border-radius: 6px; margin-bottom: 12px;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; color: #64748b;">
+            <div class="thread-card <?= $reply['role'] === 'admin' ? 'thread-admin' : '' ?>">
+                <div class="thread-meta">
                     <strong>
                         <?= htmlspecialchars($reply['first_name'] . ' ' . $reply['last_name']) ?>
-                        <span class="badge <?= $reply['role'] === 'admin' ? 'badge-open' : 'badge-in-progress' ?>" style="margin-left: 4px;">
+                        <span class="badge <?= $reply['role'] === 'admin' ? 'badge-open' : 'badge-in-progress' ?>">
                             <?= ucfirst($reply['role']) ?>
                         </span>
                     </strong>
@@ -134,19 +135,19 @@ require_once __DIR__ . '/includes/header.php';
         <?php endforeach; ?>
     <?php endif; ?>
 
-    <!-- نموذج كتابة رد جديد أو تنبيه إغلاق التذكرة -->
+    <!-- نموذج كتابة الرد أو تنبيه الإغلاق -->
     <?php if ($ticket['status'] === 'Closed'): ?>
         <div class="alert alert-danger" style="margin-top: 18px; text-align: center; font-weight: 600;">
-            🔒 This ticket is CLOSED. Further replies are rejected by the server.
+            🔒 This ticket is CLOSED. Further replies are rejected by the server / التذكرة مغلقة ولا يمكن إضافة ردود.
         </div>
     <?php else: ?>
-        <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
-            <h4 style="font-size: 0.95rem; margin-bottom: 8px;">Post a Reply</h4>
+        <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--crimson-deep);">Post a Reply (كتابة رد)</h4>
             <form method="POST" action="">
                 <div class="form-group">
-                    <textarea name="reply_text" placeholder="Write your reply here..." required></textarea>
+                    <textarea name="reply_text" placeholder="Write your response here..." required></textarea>
                 </div>
-                <button type="submit" name="add_reply" class="btn btn-primary">Send Reply</button>
+                <button type="submit" name="add_reply" class="btn btn-primary">Send Reply / إرسال الرد</button>
             </form>
         </div>
     <?php endif; ?>

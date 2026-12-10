@@ -4,7 +4,7 @@ require_once __DIR__ . '/classes/Ticket.php';
 
 session_start();
 
-// حماية الصفحة: مخصصة للمسؤولين فقط
+// حماية لوحة التحكم للمسؤول فقط
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header("Location: login.php");
     exit();
@@ -14,77 +14,76 @@ $database    = new Database();
 $db          = $database->getConnection();
 $ticketModel = new Ticket($db);
 
-// قراءة قيم التصفية لميزة البونص
+// استقبال باراميترات الفلترة للبونص
 $statusFilter   = $_GET['status'] ?? null;
 $categoryFilter = $_GET['category'] ?? null;
 
-// جلب التذاكر مع تطبيق الفلاتر
+// جلب التذاكر بناءً على الفلاتر
 $tickets = $ticketModel->getAll($statusFilter, $categoryFilter);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- ترحيب بمسؤول القبول -->
+<!-- بانر ترحيبي بالمسؤول -->
 <div class="welcome-banner">
-    👋 <strong>Admissions Office Management Panel.</strong> Review and answer student inquiries across all faculties.
+    👋 <strong>Admissions Office Administration Panel.</strong> متابعة وإدارة استفسارات كافة الطلبة وتغيير الحالات.
 </div>
 
-<!-- بطاقة قائمة التذاكر وشريط الفلترة للبونص -->
 <div class="card">
     <div class="card-header">
         <div>
             <h2>All Student Tickets</h2>
+            <p class="card-subtitle">جميع تذاكر طلبة الجامعة</p>
         </div>
         <span class="badge-count">
             Total Tickets: <?= count($tickets) ?>
         </span>
     </div>
 
-    <!-- شريط تصفية التذاكر (Bonus Feature) -->
-    <form method="GET" action="" style="background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; border: 1px solid #e2e8f0;">
-        <div style="flex: 1; min-width: 150px;">
-            <label style="font-size: 0.8rem; font-weight: 600;">Status (Bonus):</label>
+    <!-- شريط الفلترة لميزة البونص المنسق بالكامل في الـ CSS -->
+    <form method="GET" action="" class="filter-box">
+        <div class="filter-item">
+            <label>Filter by Status (Bonus):</label>
             <select name="status">
-                <option value="">All Statuses</option>
-                <option value="Open" <?= $statusFilter === 'Open' ? 'selected' : '' ?>>Open</option>
-                <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress</option>
-                <option value="Closed" <?= $statusFilter === 'Closed' ? 'selected' : '' ?>>Closed</option>
+                <option value="">-- All Statuses (كافة الحالات) --</option>
+                <option value="Open" <?= $statusFilter === 'Open' ? 'selected' : '' ?>>Open (مفتوحة)</option>
+                <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress (قيد المتابعة)</option>
+                <option value="Closed" <?= $statusFilter === 'Closed' ? 'selected' : '' ?>>Closed (مغلقة)</option>
             </select>
         </div>
 
-        <div style="flex: 1; min-width: 150px;">
-            <label style="font-size: 0.8rem; font-weight: 600;">Category (Bonus):</label>
+        <div class="filter-item">
+            <label>Filter by Category (Bonus):</label>
             <select name="category">
-                <option value="">All Categories</option>
-                <option value="registration" <?= $categoryFilter === 'registration' ? 'selected' : '' ?>>Registration</option>
-                <option value="documents" <?= $categoryFilter === 'documents' ? 'selected' : '' ?>>Documents</option>
-                <option value="general" <?= $categoryFilter === 'general' ? 'selected' : '' ?>>General Inquiry</option>
+                <option value="">-- All Categories (كافة التصنيفات) --</option>
+                <option value="registration" <?= $categoryFilter === 'registration' ? 'selected' : '' ?>>Registration (تسجيل)</option>
+                <option value="documents" <?= $categoryFilter === 'documents' ? 'selected' : '' ?>>Documents (وثائق)</option>
+                <option value="general" <?= $categoryFilter === 'general' ? 'selected' : '' ?>>General Inquiry (استفسار عام)</option>
             </select>
         </div>
 
         <div>
-            <button type="submit" class="btn btn-primary" style="padding: 7px 14px;">Filter</button>
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
             <?php if (!empty($statusFilter) || !empty($categoryFilter)): ?>
-                <a href="admin_dashboard.php" class="btn btn-secondary" style="padding: 7px 12px;">Reset</a>
+                <a href="admin_dashboard.php" class="btn btn-secondary">Reset</a>
             <?php endif; ?>
         </div>
     </form>
 
-    <!-- جدول عرض التذاكر للمسؤول -->
     <?php if (empty($tickets)): ?>
-        <div class="alert alert-info">No tickets match the selected filters.</div>
+        <div class="alert alert-info">No student tickets found matching the selected criteria.</div>
     <?php else: ?>
-        <div style="overflow-x: auto;">
+        <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Student</th>
-                        <th>Subject</th>
-                        <th>Category</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Action</th>
+                        <th>Student (الطالب)</th>
+                        <th>Subject (الموضوع)</th>
+                        <th>Category (التصنيف)</th>
+                        <th>Status (الحالة)</th>
+                        <th>Date (التاريخ)</th>
+                        <th>Action (الإجراء)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -105,8 +104,8 @@ require_once __DIR__ . '/includes/header.php';
                             </td>
                             <td><?= date('Y-m-d H:i', strtotime($ticket['created_at'])) ?></td>
                             <td>
-                                <a href="view_ticket.php?id=<?= $ticket['id'] ?>" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.8rem;">
-                                    Manage &rarr;
+                                <a href="view_ticket.php?id=<?= $ticket['id'] ?>" class="btn btn-primary btn-sm">
+                                    Manage Thread &rarr;
                                 </a>
                             </td>
                         </tr>

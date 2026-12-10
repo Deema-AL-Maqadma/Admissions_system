@@ -1,170 +1,231 @@
+
 /* ========================================================
-   Al-Aqsa University - Admissions Portal (Compact Theme)
-   Deep Navy (#0b3c5d), Slate Gray (#64748b), Pure White
+   Crimson Hues Theme - Al-Aqsa Admissions Portal
+   Palette: #250902 | #38040e | #640d14 | #800e13 | #ad2831
 ======================================================== */
 :root {
-    --primary: #0b3c5d;
-    --primary-hover: #07253b;
-    --accent: #1d70b8;
-    --bg-main: #f1f5f9;
+    --crimson-darkest: #250902;
+    --crimson-deep: #38040e;
+    --crimson-primary: #640d14;
+    --crimson-accent: #800e13;
+    --crimson-light: #ad2831;
+    
+    --bg-page: #faf7f7;
     --card-bg: #ffffff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border: #cbd5e1;
-    --success: #059669;
-    --danger: #dc2626;
+    --text-main: #1f1a1a;
+    --text-muted: #6e6565;
+    --border-color: #ebdcdc;
+    
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --info-bg: #f5ebeb;
+    --danger: #991b1b;
+    --danger-bg: #fee2e2;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
 
-/* ثبات الفوتر في أسفل الشاشة وضبط الارتفاع */
 html, body { height: 100%; }
 body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: var(--bg-main);
+    background-color: var(--bg-page);
     color: var(--text-main);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
 }
 
-.main-content { flex: 1 0 auto; padding: 20px 0; }
-.container { width: 90%; max-width: 950px; margin: 0 auto; }
+.main-content { flex: 1 0 auto; padding: 22px 0; }
+.container { width: 92%; max-width: 960px; margin: 0 auto; }
 
-/* شريط التنقل العلوي Compact Navbar */
+/* شريط التنقل العلوي */
 .navbar {
-    background: var(--primary);
-    padding: 10px 0;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    background: linear-gradient(135deg, var(--crimson-darkest) 0%, var(--crimson-deep) 100%);
+    padding: 12px 0;
+    box-shadow: 0 2px 10px rgba(37, 9, 2, 0.2);
+    border-bottom: 2px solid var(--crimson-primary);
 }
-.navbar .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+.navbar .container { display: flex; justify-content: space-between; align-items: center; }
 .navbar .brand a {
     color: #ffffff;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 700;
     text-decoration: none;
+    letter-spacing: 0.2px;
 }
 .nav-links { display: flex; align-items: center; gap: 14px; }
 .nav-links a {
-    color: #e2e8f0;
+    color: #fce7e7;
     text-decoration: none;
     font-size: 0.88rem;
     font-weight: 500;
+    transition: color 0.2s;
 }
 .nav-links a:hover { color: #ffffff; }
+.nav-link-highlight { color: #fca5a5 !important; font-weight: 700 !important; }
+.nav-link-logout { color: #fecaca !important; }
 .user-pill {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #ffffff !important;
-    padding: 3px 10px;
-    border-radius: 12px;
+    padding: 3px 12px;
+    border-radius: 14px;
     font-size: 0.8rem;
     font-weight: 600;
 }
 
-/* بطاقات المحتوى Compact Cards */
+/* بطاقات المحتوى الموحدة */
 .card {
     background: var(--card-bg);
-    border-radius: 8px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 3px 6px rgba(100, 13, 20, 0.04);
 }
-.card-form { max-width: 580px; margin: 0 auto; } /* تصغير حجم الفورم ليصبح متناسقاً */
-
+.card-form { max-width: 540px; margin: 0 auto; }
 .card-header {
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-.card-header h2 { font-size: 1.25rem; color: var(--primary); }
+.card-header h2 { font-size: 1.25rem; color: var(--crimson-deep); font-weight: 700; }
+.card-subtitle { color: var(--text-muted); font-size: 0.85rem; margin-top: 3px; }
 
+/* بانر الترحيب */
 .welcome-banner {
-    background: #e0f2fe;
-    border-left: 4px solid var(--accent);
+    background: #fdf2f2;
+    border-left: 4px solid var(--crimson-accent);
     padding: 10px 14px;
-    border-radius: 4px;
+    border-radius: 0 6px 6px 0;
     margin-bottom: 18px;
     font-size: 0.88rem;
-    color: #0369a1;
+    color: var(--crimson-deep);
 }
 
-/* الحقول والإدخالات Compact Form Inputs */
+/* النماذج والإدخال */
 .form-group { margin-bottom: 14px; }
 label {
     display: block;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     font-size: 0.85rem;
-    color: #334155;
+    color: var(--crimson-deep);
 }
+.label-sub { font-size: 0.78rem; font-weight: normal; color: var(--text-muted); }
 input[type="text"], input[type="email"], input[type="password"], select, textarea {
     width: 100%;
-    padding: 8px 11px;
-    border: 1px solid #94a3b8;
+    padding: 9px 12px;
+    border: 1px solid #d4c5c5;
     border-radius: 6px;
     font-size: 0.9rem;
-    color: #0f172a;
+    color: var(--text-main);
+    background-color: #fff;
+    transition: all 0.2s;
 }
 input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(29, 112, 184, 0.2);
+    border-color: var(--crimson-light);
+    box-shadow: 0 0 0 3px rgba(173, 40, 49, 0.15);
 }
-textarea { resize: vertical; min-height: 90px; }
+textarea { resize: vertical; min-height: 95px; }
 
-/* الأزرار Compact Buttons */
+/* الأزرار الموحدة */
 .btn {
     display: inline-flex;
     align-items: center;
-    padding: 7px 15px;
+    justify-content: center;
+    padding: 8px 16px;
     border: none;
     border-radius: 6px;
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    transition: all 0.2s;
 }
-.btn-primary { background: var(--primary); color: #ffffff !important; }
-.btn-primary:hover { background: var(--primary-hover); }
-.btn-success { background: var(--success); color: #ffffff !important; }
+.btn-primary { background: var(--crimson-primary); color: #ffffff !important; }
+.btn-primary:hover { background: var(--crimson-accent); transform: translateY(-1px); }
 .btn-danger { background: var(--danger); color: #ffffff !important; }
-.btn-secondary { background: #64748b; color: #ffffff !important; }
+.btn-danger:hover { background: #7f1d1d; }
+.btn-secondary { background: #786b6b; color: #ffffff !important; }
+.btn-secondary:hover { background: #5a5050; }
+.btn-block { width: 100%; padding: 10px; font-size: 0.95rem; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
 
-/* الجداول والشارات */
-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-th, td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
-th { background: #f8fafc; color: #475569; font-weight: 600; }
+/* شريط الفلاتر للآدمن */
+.filter-box {
+    background: #fdf8f8;
+    border: 1px solid var(--border-color);
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+.filter-item { flex: 1; min-width: 160px; }
 
-.badge { padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-.badge-open { background: #dcfce7; color: #15803d; }
-.badge-in-progress { background: #e0f2fe; color: #0369a1; }
-.badge-closed { background: #f1f5f9; color: #475569; }
+/* الجداول */
+.table-wrap { overflow-x: auto; width: 100%; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.86rem; }
+th { background: #fdf4f4; color: var(--crimson-deep); font-weight: 700; text-transform: uppercase; font-size: 0.76rem; }
+tr:hover { background-color: #fdfafa; }
 
-/* حل مشكلة لون النص في عداد التذاكر */
+/* الشارات والعدادات */
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+.badge-open { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+.badge-in-progress { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+.badge-closed { background: #f3f0f0; color: #665c5c; border: 1px solid #e2dede; }
 .badge-count {
-    background: #0b3c5d !important;
+    background: var(--crimson-deep) !important;
     color: #ffffff !important;
     padding: 5px 12px;
     border-radius: 6px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
 }
 
-/* الفوتر ملتصق بالأسفل */
+/* التنبيهات */
+.alert { padding: 11px 15px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; }
+.alert-success { background: var(--success-bg); color: #14532d; border: 1px solid #bbf7d0; }
+.alert-danger { background: var(--danger-bg); color: #7f1d1d; border: 1px solid #fecaca; }
+.alert-info { background: var(--info-bg); color: var(--crimson-deep); border: 1px solid #ebdada; }
+
+/* المحادثة والردود */
+.inquiry-box {
+    background: #fdf7f7;
+    border-left: 4px solid var(--crimson-primary);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 20px;
+}
+.inquiry-title { color: var(--crimson-deep); font-weight: 700; margin-bottom: 5px; }
+.inquiry-text { white-space: pre-wrap; font-size: 0.92rem; color: #332a2a; }
+.thread-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+.thread-admin { background: #fff8f8; border-color: #f0cece; border-left: 3px solid var(--crimson-light); }
+.thread-meta { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.8rem; color: var(--text-muted); }
+
+/* الفوتر */
 footer {
     background: #ffffff;
-    border-top: 1px solid var(--border);
-    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
+    padding: 14px 0;
     text-align: center;
     color: var(--text-muted);
     font-size: 0.82rem;
-    flex-shrink: 0;
 }

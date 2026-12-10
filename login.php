@@ -18,7 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// إذا كان المستخدم مسجل دخول مسبقاً يتم توجيهه للرئيسية
+// توجيه المستخدم مباشرة إذا كان مسجل دخول مسبقاً
 if (isset($_SESSION['user_id'])) {
     header("Location: index.php");
     exit();
@@ -26,19 +26,19 @@ if (isset($_SESSION['user_id'])) {
 
 $errorMessage = '';
 
-// معالجة طلب تسجيل الدخول عند إرسال النموذج
+// معالجة بيانات تسجيل الدخول
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if (empty($email) || empty($password)) {
-        $errorMessage = 'Please enter both email and password.';
+        $errorMessage = 'Please enter both email and password / يرجى إدخال البريد وكلمة المرور';
     } else {
         $database  = new Database();
         $db        = $database->getConnection();
         $userModel = new User($db);
 
-        // التحقق من صحة بيانات الدخول عبر دالة authenticate
+        // التحقق من بيانات الدخول
         $user = $userModel->authenticate($email, $password);
         if ($user) {
             $_SESSION['user_id']   = $user['id'];
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: " . ($user['role'] === 'admin' ? 'admin_dashboard.php' : 'student_dashboard.php'));
             exit();
         } else {
-            $errorMessage = 'Invalid email or password.';
+            $errorMessage = 'Invalid email or password / البريد أو كلمة المرور غير صحيحة';
         }
     }
 }
@@ -57,38 +57,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- واجهة تسجيل الدخول المصغرة والأنيقة -->
+<!-- واجهة تسجيل الدخول المدمجة -->
 <div class="card card-form">
     <div class="card-header">
-        <h2>Portal Login</h2>
+        <div>
+            <h2>Portal Login</h2>
+            <p class="card-subtitle">تسجيل الدخول إلى بوابة استفسارات القبول</p>
+        </div>
     </div>
 
     <?php if ($errorMessage): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($errorMessage) ?></div>
     <?php endif; ?>
 
-    <!-- نموذج إدخال البريد وكلمة ال-->
     <form method="POST" action="">
         <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+            <label for="email">Institutional Email / البريد الجامعي</label>
+            <input type="email" id="email" name="email" placeholder="name@aqsa.edu.ps" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
         </div>
         <div class="form-group">
-            <label for="password">Password</label>
+            <label for="password">Password / كلمة المرور</label>
             <input type="password" id="password" name="password" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+        <button type="submit" class="btn btn-primary btn-block">Sign In / تسجيل الدخول</button>
     </form>
 
-    <!-- صندوق الحسابات التجريبية للمناقشة والفحص -->
-    <div class="alert alert-info" style="margin-top: 18px; font-size: 0.82rem;">
-        <strong>Demo Accounts for Evaluation:</strong><br>
+    <div class="alert alert-info" style="margin-top: 15px;">
+        <strong>Evaluation Accounts / حسابات التجربة:</strong><br>
         • <b>Admin:</b> <code>admin@aqsa.edu.ps</code> | Pass: <code>password</code><br>
         • <b>Student:</b> <code>student@aqsa.edu.ps</code> | Pass: <code>password</code>
     </div>
 
     <p style="text-align: center; font-size: 0.85rem; margin-top: 10px;">
-        New student? <a href="register.php">Register here</a>
+        New student? <a href="register.php" style="color: var(--crimson-accent); font-weight: 600;">Register here / إنشاء حساب</a>
     </p>
 </div>
 

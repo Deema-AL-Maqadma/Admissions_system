@@ -1,4 +1,5 @@
 <?php
+// بدء جلسة المستخدم إذا لم تكن مبدوءة مسبقاً
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -12,6 +13,8 @@ if (session_status() === PHP_SESSION_NONE) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<!-- شريط التنقل العلوي الرئيسي للنظام -->
 <nav class="navbar">
     <div class="container">
         <div class="brand">
@@ -23,7 +26,7 @@ if (session_status() === PHP_SESSION_NONE) {
                     <a href="admin_dashboard.php">Admin Dashboard</a>
                 <?php else: ?>
                     <a href="student_dashboard.php">My Tickets</a>
-                    <a href="create_ticket.php" style="color: #48bb78; font-weight: bold;">+ New Ticket</a>
+                    <a href="create_ticket.php" style="color: #6ee7b7; font-weight: 600;">+ New Ticket</a>
                 <?php endif; ?>
                 <a href="profile.php">Profile</a>
                 <span class="user-pill">
@@ -38,5 +41,6 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 </nav>
 
+<!-- حاوية المحتوى الرئيسي المتجاوبة -->
 <div class="main-content">
     <div class="container">

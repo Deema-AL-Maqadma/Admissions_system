@@ -5,150 +5,146 @@ require_once __DIR__ . '/classes/TicketReply.php';
 
 session_start();
 
-// فحص تسجيل الدخول
+// التحقق من تسجيل الدخول
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
 
-$ticketId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$ticketId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-$database = new Database();
-$db = $database->getConnection();
+$database    = new Database();
+$db          = $database->getConnection();
 $ticketModel = new Ticket($db);
-$replyModel = new TicketReply($db);
+$replyModel  = new TicketReply($db);
 
-$ticket = $ticketModel->findById($ticketId);
+$ticket = $ticketModel->getById($ticketId);
 
 // التحقق من وجود التذكرة
 if (!$ticket) {
-    die("<div style='font-family:sans-serif; margin:50px; color:red;'><h2>Error:</h2>Ticket not found! <a href='index.php'>Return Home</a></div>");
+    die("<div style='font-family:sans-serif; margin:40px; color:red;'><h2>Error:</h2>Ticket not found! <a href='index.php'>Go Home</a></div>");
 }
 
-// حماية الأمان والملكية (Ownership Check): الطالب ممنوع من رؤية تذاكر غيره
+// فحص الملكية: منع الطالب من الاطلاع على تذاكر غيره
 if ($_SESSION['role'] === 'student' && (int)$ticket['user_id'] !== (int)$_SESSION['user_id']) {
-    die("<div style='font-family:sans-serif; margin:50px; color:#721c24; background:#f8d7da; padding:20px; border-radius:6px;'><h2>403 Forbidden:</h2>You are not authorized to view this ticket. <a href='student_dashboard.php'>Back to My Tickets</a></div>");
+    die("<div style='font-family:sans-serif; margin:40px; color:#721c24; background:#f8d7da; padding:18px; border-radius:6px;'><h2>403 Forbidden:</h2>You are not authorized to view this ticket. <a href='student_dashboard.php'>Back to My Tickets</a></div>");
 }
 
-$error = '';
-$success = '';
+$errorMessage   = '';
+$successMessage = '';
 
-// 1. معالجة إغلاق التذكرة (خاص بالآدمن فقط)
+// معالجة إغلاق التذكرة من قبل موظف القبول فقط
 if (isset($_POST['close_ticket'])) {
     if ($_SESSION['role'] === 'admin') {
-        if ($ticketModel->close($ticketId, $_SESSION['user_id'])) {
-            $ticket = $ticketModel->findById($ticketId); // تحديث الحالة المعروضة
-            $success = 'Ticket has been resolved and successfully CLOSED. Log recorded.';
-        } else {
-            $error = 'Failed to close ticket.';
+        if ($ticketModel->close($ticketId, (int) $_SESSION['user_id'])) {
+            $ticket = $ticketModel->getById($ticketId);
+            $successMessage = 'Ticket has been resolved and CLOSED. Log entry recorded.';
         }
     } else {
-        $error = 'Only Admissions staff can close tickets.';
+        $errorMessage = 'Only Admissions staff are authorized to close tickets.';
     }
 }
 
-// 2. معالجة إضافة رد جديد
+// معالجة إضافة رد جديد
 if (isset($_POST['add_reply'])) {
     $replyText = trim($_POST['reply_text'] ?? '');
-
     if (empty($replyText)) {
-        $error = 'Reply text cannot be empty.';
+        $errorMessage = 'Reply message cannot be empty.';
     } else {
         try {
-            $replyModel->addReply($ticketId, $_SESSION['user_id'], $_SESSION['role'], $replyText);
-            $ticket = $ticketModel->findById($ticketId); // تحديث الحالة في حال تحولت إلى In Progress
-            $success = 'Your reply has been posted successfully.';
+            $replyModel->add($ticketId, (int) $_SESSION['user_id'], $_SESSION['role'], $replyText);
+            $ticket = $ticketModel->getById($ticketId);
+            $successMessage = 'Your reply has been posted successfully.';
         } catch (Exception $e) {
-            $error = $e->getMessage();
+            $errorMessage = $e->getMessage();
         }
     }
 }
 
 // جلب سلسلة الردود مرتبة زمنياً
-$replies = $replyModel->getRepliesByTicket($ticketId);
+$replies = $replyModel->getThread($ticketId);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
+<!-- بطاقة تفاصيل التذكرة والمحادثة -->
 <div class="card">
     <div class="card-header">
         <div>
-            <h2>Ticket #<?php echo $ticket['id']; ?>: <?php echo htmlspecialchars($ticket['subject']); ?></h2>
-            <p style="font-size: 0.9rem; color: #6c757d; margin-top: 5px;">
-                Category: <strong><?php echo ucfirst(htmlspecialchars($ticket['category'])); ?></strong> | 
-                Student: <strong><?php echo htmlspecialchars($ticket['first_name'] . ' ' . $ticket['last_name']); ?></strong> (<?php echo htmlspecialchars($ticket['email']); ?>) | 
-                Opened on: <strong><?php echo date('Y-m-d H:i', strtotime($ticket['created_at'])); ?></strong>
+            <h2>Ticket #<?= $ticket['id'] ?>: <?= htmlspecialchars($ticket['subject']) ?></h2>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
+                Category: <strong><?= ucfirst(htmlspecialchars($ticket['category'])) ?></strong> | 
+                Student: <strong><?= htmlspecialchars($ticket['first_name'] . ' ' . $ticket['last_name']) ?></strong> | 
+                Date: <strong><?= date('Y-m-d H:i', strtotime($ticket['created_at'])) ?></strong>
             </p>
         </div>
-        <div style="text-align: right;">
+        <div>
             <?php if ($ticket['status'] === 'Open'): ?>
-                <span class="badge badge-open" style="font-size: 1rem; padding: 6px 14px;">Open</span>
+                <span class="badge badge-open">Open</span>
             <?php elseif ($ticket['status'] === 'In Progress'): ?>
-                <span class="badge badge-in-progress" style="font-size: 1rem; padding: 6px 14px;">In Progress</span>
+                <span class="badge badge-in-progress">In Progress</span>
             <?php else: ?>
-                <span class="badge badge-closed" style="font-size: 1rem; padding: 6px 14px;">Closed</span>
+                <span class="badge badge-closed">Closed</span>
             <?php endif; ?>
 
-            <!-- زر إغلاق التذكرة للآدمن فقط -->
+            <!-- زر إغلاق التذكرة للمسؤول فقط -->
             <?php if ($_SESSION['role'] === 'admin' && $ticket['status'] !== 'Closed'): ?>
-                <form method="POST" action="" style="margin-top: 10px;" onsubmit="return confirm('Confirm closing this ticket? Once closed, further replies will be rejected.');">
-                    <button type="submit" name="close_ticket" class="btn btn-danger" style="font-size: 0.85rem; padding: 6px 14px;">Close Ticket</button>
+                <form method="POST" action="" style="display:inline-block; margin-left: 8px;" onsubmit="return confirm('Close this inquiry ticket? No further replies will be accepted.');">
+                    <button type="submit" name="close_ticket" class="btn btn-danger" style="padding: 4px 10px; font-size: 0.8rem;">Close Ticket</button>
                 </form>
             <?php endif; ?>
         </div>
     </div>
 
     <?php if (isset($_GET['created'])): ?>
-        <div class="alert alert-success">Ticket #<?php echo $ticket['id']; ?> has been opened successfully. Admissions staff will respond shortly.</div>
+        <div class="alert alert-success">Your ticket has been opened successfully. Admissions staff will answer you soon.</div>
     <?php endif; ?>
-    <?php if ($error): ?>
-        <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+    <?php if ($errorMessage): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($errorMessage) ?></div>
     <?php endif; ?>
-    <?php if ($success): ?>
-        <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
+    <?php if ($successMessage): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
     <?php endif; ?>
 
-    <!-- نص السؤال والاستفسار الأصلي للطالب -->
-    <div style="background: #eef3f7; padding: 18px; border-radius: 6px; margin-bottom: 25px; border-left: 5px solid #0b3c5d;">
-        <h4 style="margin-bottom: 8px; color: #0b3c5d;">Original Inquiry:</h4>
-        <p style="white-space: pre-wrap; font-size: 1rem; line-height: 1.6;"><?php echo htmlspecialchars($ticket['question']); ?></p>
+    <!-- نص الاستفسار الأصلي للطالب -->
+    <div style="background: #f1f5f9; padding: 14px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #0b3c5d;">
+        <h4 style="color: #0b3c5d; margin-bottom: 6px; font-size: 0.95rem;">Original Question:</h4>
+        <p style="white-space: pre-wrap; font-size: 0.92rem;"><?= htmlspecialchars($ticket['question']) ?></p>
     </div>
 
-    <!-- سلسلة الردود المتبادلة (Conversation Thread) -->
-    <h3 style="margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 8px;">Conversation Thread</h3>
+    <!-- سلسلة الردود المتبادلة -->
+    <h3 style="font-size: 1.05rem; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">Conversation Thread</h3>
 
     <?php if (empty($replies)): ?>
-        <p style="color: #777; font-style: italic; margin-bottom: 20px;">No replies in this thread yet.</p>
+        <p style="color: #94a3b8; font-style: italic; margin-bottom: 16px;">No replies in this conversation yet.</p>
     <?php else: ?>
-        <?php foreach ($replies as $r): ?>
-            <div class="thread-msg <?php echo ($r['role'] === 'admin') ? 'admin-reply' : ''; ?>">
-                <div class="msg-meta">
+        <?php foreach ($replies as $reply): ?>
+            <div style="background: <?= $reply['role'] === 'admin' ? '#f0fdf4' : '#ffffff' ?>; border: 1px solid <?= $reply['role'] === 'admin' ? '#bbf7d0' : '#e2e8f0' ?>; padding: 12px; border-radius: 6px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; color: #64748b;">
                     <strong>
-                        <?php echo htmlspecialchars($r['first_name'] . ' ' . $r['last_name']); ?>
-                        <?php if ($r['role'] === 'admin'): ?>
-                            <span class="user-badge" style="background: #28a745;">Admissions Staff</span>
-                        <?php else: ?>
-                            <span class="user-badge" style="background: #0b3c5d;">Student</span>
-                        <?php endif; ?>
+                        <?= htmlspecialchars($reply['first_name'] . ' ' . $reply['last_name']) ?>
+                        <span class="badge <?= $reply['role'] === 'admin' ? 'badge-open' : 'badge-in-progress' ?>" style="margin-left: 4px;">
+                            <?= ucfirst($reply['role']) ?>
+                        </span>
                     </strong>
-                    <span><?php echo date('Y-m-d H:i', strtotime($r['created_at'])); ?></span>
+                    <span><?= date('Y-m-d H:i', strtotime($reply['created_at'])) ?></span>
                 </div>
-                <div style="white-space: pre-wrap; font-size: 0.98rem;"><?php echo htmlspecialchars($r['reply_text']); ?></div>
+                <div style="white-space: pre-wrap; font-size: 0.9rem;"><?= htmlspecialchars($reply['reply_text']) ?></div>
             </div>
         <?php endforeach; ?>
     <?php endif; ?>
 
-    <!-- نموذج كتابة الرد أو رسالة الإغلاق -->
+    <!-- نموذج كتابة رد جديد أو تنبيه إغلاق التذكرة -->
     <?php if ($ticket['status'] === 'Closed'): ?>
-        <div class="alert alert-danger" style="margin-top: 25px; text-align: center; font-weight: 600;">
-            🔒 This ticket has been CLOSED. Further replies are rejected by the server.
+        <div class="alert alert-danger" style="margin-top: 18px; text-align: center; font-weight: 600;">
+            🔒 This ticket is CLOSED. Further replies are rejected by the server.
         </div>
     <?php else: ?>
-        <div style="margin-top: 30px; border-top: 2px solid #f0f2f5; padding-top: 20px;">
-            <h4 style="margin-bottom: 10px;">Post a Reply</h4>
+        <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 8px;">Post a Reply</h4>
             <form method="POST" action="">
                 <div class="form-group">
-                    <textarea name="reply_text" placeholder="Type your response here..." required></textarea>
+                    <textarea name="reply_text" placeholder="Write your reply here..." required></textarea>
                 </div>
                 <button type="submit" name="add_reply" class="btn btn-primary">Send Reply</button>
             </form>

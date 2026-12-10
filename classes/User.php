@@ -1,105 +1,87 @@
 <?php
-/**
- * User Class
- * Handles Student & Admin authentication, registration, and profile management.
- */
-class User {
-    private $conn;
-    private $table = "users";
 
-    public function __construct($db) {
-        $this->conn = $db;
+// كلاس إدارة حسابات الطلاب والمسؤولين والعمليات الشخصية
+class User {
+    private PDO $db;
+    private string $table = "users";
+
+    // دالة البناء لتهيئة كائن الاتصال
+    public function __construct(PDO $db) {
+        $this->db = $db;
     }
 
-    // تسجيل حساب طالب جديد (الدور الافتراضي: student)
-    public function register($firstName, $lastName, $email, $password) {
+    // دالة تسجيل حساب طالب جديد وتشفير كلمة المرور
+    public function register(string $firstName, string $lastName, string $email, string $password): bool {
         if ($this->emailExists($email)) {
-            throw new Exception("البريد الإلكتروني مسجل مسبقاً في النظام!");
+            throw new Exception("البريد الإلكتروني مسجل مسبقاً!");
         }
 
-        $query = "INSERT INTO " . $this->table . " (first_name, last_name, email, password, role) 
+        $query = "INSERT INTO {$this->table} (first_name, last_name, email, password, role) 
                   VALUES (:first_name, :last_name, :email, :password, 'student')";
-        $stmt = $this->conn->prepare($query);
+        $stmt = $this->db->prepare($query);
 
-        // تشفير كلمة المرور بأقوى معايير التشفير (Bcrypt)
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-        $stmt->bindParam(':first_name', $firstName);
-        $stmt->bindParam(':last_name', $lastName);
-        $stmt->bindParam(':email', $email);
-        $stmt->bindParam(':password', $hashedPassword);
-
-        return $stmt->execute();
+        return $stmt->execute([
+            ':first_name' => $firstName,
+            ':last_name'  => $lastName,
+            ':email'      => $email,
+            ':password'   => $hashedPassword,
+        ]);
     }
 
-    // تسجيل الدخول والتحقق من الحساب وكلمة المرور
-    public function login($email, $password) {
-        $query = "SELECT * FROM " . $this->table . " WHERE email = :email LIMIT 1";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':email', $email);
-        $stmt->execute();
+    // دالة التحقق من بيانات تسجيل الدخول وتطابق كلمة المرور
+    public function authenticate(string $email, string $password): array|false {
+        $query = "SELECT * FROM {$this->table} WHERE email = :email LIMIT 1";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':email' => $email]);
 
-        if ($stmt->rowCount() > 0) {
-            $user = $stmt->fetch();
-            // فحص كلمة المرور المدخلة مع المشفرة في قاعدة البيانات
-            if (password_verify($password, $user['password'])) {
-                return $user; // نجاح الدخول وإرجاع بيانات المستخدم
-            }
+        $user = $stmt->fetch();
+        if ($user && password_verify($password, $user['password'])) {
+            return $user;
         }
-        return false; // بيانات خاطئة
+        return false;
     }
 
-    // التحقق من وجود البريد الإلكتروني
-    public function emailExists($email, $excludeId = null) {
-        $query = "SELECT id FROM " . $this->table . " WHERE email = :email";
-        if ($excludeId) {
-            $query .= " AND id != :exclude_id";
+    // دالة فحص وجود البريد الإلكتروني في قاعدة البيانات مسبقاً
+    public function emailExists(string $email, ?int $excludeId = null): bool {
+        $query = "SELECT id FROM {$this->table} WHERE email = :email";
+        if ($excludeId !== null) {
+            $query .= " AND id != :excludeId";
         }
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':email', $email);
-        if ($excludeId) {
-            $stmt->bindParam(':exclude_id', $excludeId);
+        $stmt = $this->db->prepare($query);
+        $params = [':email' => $email];
+        if ($excludeId !== null) {
+            $params[':excludeId'] = $excludeId;
         }
-        $stmt->execute();
-        return $stmt->rowCount() > 0;
+        $stmt->execute($params);
+        return (bool) $stmt->fetch();
     }
 
-    // جلب بيانات مستخدم عبر الـ ID
-    public function findById($id) {
-        $query = "SELECT id, first_name, last_name, email, role, created_at FROM " . $this->table . " WHERE id = :id";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
+    // دالة جلب بيانات المستخدم بواسطة المعرف الرقمي
+    public function getById(int $id): array|false {
+        $query = "SELECT id, first_name, last_name, email, role, created_at FROM {$this->table} WHERE id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':id' => $id]);
         return $stmt->fetch();
     }
 
-    // تعديل الملف الشخصي (Profile Editing)
-    public function updateProfile($id, $firstName, $lastName, $email, $newPassword = null) {
+    // دالة تحديث بيانات الملف الشخصي وكلمة المرور الاختيارية
+    public function updateProfile(int $id, string $firstName, string $lastName, string $email, ?string $newPassword = null): bool {
         if ($this->emailExists($email, $id)) {
-            throw new Exception("البريد الإلكتروني مستخدم بالفعل من قبل شخص آخر!");
+            throw new Exception("البريد الإلكتروني مستخدم من قبل حساب آخر!");
         }
 
         if (!empty($newPassword)) {
-            $query = "UPDATE " . $this->table . " 
-                      SET first_name = :first_name, last_name = :last_name, email = :email, password = :password 
-                      WHERE id = :id";
+            $query = "UPDATE {$this->table} SET first_name = :first_name, last_name = :last_name, email = :email, password = :password WHERE id = :id";
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $params = [':first_name' => $firstName, ':last_name' => $lastName, ':email' => $email, ':password' => $hashedPassword, ':id' => $id];
         } else {
-            $query = "UPDATE " . $this->table . " 
-                      SET first_name = :first_name, last_name = :last_name, email = :email 
-                      WHERE id = :id";
+            $query = "UPDATE {$this->table} SET first_name = :first_name, last_name = :last_name, email = :email WHERE id = :id";
+            $params = [':first_name' => $firstName, ':last_name' => $lastName, ':email' => $email, ':id' => $id];
         }
 
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':first_name', $firstName);
-        $stmt->bindParam(':last_name', $lastName);
-        $stmt->bindParam(':email', $email);
-        $stmt->bindParam(':id', $id);
-
-        if (!empty($newPassword)) {
-            $stmt->bindParam(':password', $hashedPassword);
-        }
-
-        return $stmt->execute();
+        $stmt = $this->db->prepare($query);
+        return $stmt->execute($params);
     }
 }

@@ -1,308 +1,170 @@
 /* ========================================================
-   Al-Aqsa University - Admissions Portal Theme
-   Color Palette: Deep Navy (#0b3c5d), Slate Gray, Pure White
+   Al-Aqsa University - Admissions Portal (Compact Theme)
+   Deep Navy (#0b3c5d), Slate Gray (#64748b), Pure White
 ======================================================== */
 :root {
     --primary: #0b3c5d;
-    --primary-hover: #08283f;
+    --primary-hover: #07253b;
     --accent: #1d70b8;
-    --bg-main: #f8fafc;
+    --bg-main: #f1f5f9;
     --card-bg: #ffffff;
     --text-main: #1e293b;
     --text-muted: #64748b;
-    --border: #e2e8f0;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+    --border: #cbd5e1;
+    --success: #059669;
+    --danger: #dc2626;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
-/* Sticky Footer Fix: يجعل الصفحة تملأ الشاشة والفوتر يلتصق بالأسفل تماماً */
-html, body {
-    height: 100%;
-}
+/* ثبات الفوتر في أسفل الشاشة وضبط الارتفاع */
+html, body { height: 100%; }
 body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     background-color: var(--bg-main);
     color: var(--text-main);
-    line-height: 1.6;
+    font-size: 0.9rem;
 }
 
-.main-content {
-    flex: 1 0 auto;
-    padding: 30px 0;
-}
+.main-content { flex: 1 0 auto; padding: 20px 0; }
+.container { width: 90%; max-width: 950px; margin: 0 auto; }
 
-.container {
-    width: 90%;
-    max-width: 1100px;
-    margin: 0 auto;
-}
-
-/* Navbar */
+/* شريط التنقل العلوي Compact Navbar */
 .navbar {
-    background: linear-gradient(135deg, #07253b 0%, #0b3c5d 100%);
-    color: white;
-    padding: 16px 0;
-    box-shadow: 0 4px 12px rgba(11, 60, 93, 0.15);
-    flex-shrink: 0;
+    background: var(--primary);
+    padding: 10px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 .navbar .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
 }
 .navbar .brand a {
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     font-weight: 700;
     text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    letter-spacing: -0.3px;
 }
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-}
+.nav-links { display: flex; align-items: center; gap: 14px; }
 .nav-links a {
     color: #e2e8f0;
     text-decoration: none;
+    font-size: 0.88rem;
     font-weight: 500;
-    font-size: 0.95rem;
-    transition: color 0.2s;
 }
-.nav-links a:hover {
-    color: #ffffff;
-}
+.nav-links a:hover { color: #ffffff; }
 .user-pill {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.2);
     color: #ffffff !important;
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: 0.85rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
-/* Cards */
+/* بطاقات المحتوى Compact Cards */
 .card {
     background: var(--card-bg);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 25px;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
     border: 1px solid var(--border);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
 }
+.card-form { max-width: 580px; margin: 0 auto; } /* تصغير حجم الفورم ليصبح متناسقاً */
+
 .card-header {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 16px;
-    margin-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
 }
+.card-header h2 { font-size: 1.25rem; color: var(--primary); }
+
 .welcome-banner {
-    background: #edf5fa;
+    background: #e0f2fe;
     border-left: 4px solid var(--accent);
-    padding: 14px 18px;
-    border-radius: 0 8px 8px 0;
-    margin-bottom: 22px;
-    font-size: 0.95rem;
-    color: var(--primary);
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 18px;
+    font-size: 0.88rem;
+    color: #0369a1;
 }
 
-/* Forms & Inputs */
-.form-group {
-    margin-bottom: 20px;
-}
+/* الحقول والإدخالات Compact Form Inputs */
+.form-group { margin-bottom: 14px; }
 label {
     display: block;
     font-weight: 600;
-    margin-bottom: 8px;
-    font-size: 0.9rem;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
     color: #334155;
 }
 input[type="text"], input[type="email"], input[type="password"], select, textarea {
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    color: var(--text-main);
-    background-color: #ffffff;
-    transition: all 0.2s ease;
+    padding: 8px 11px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #0f172a;
 }
 input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(29, 112, 184, 0.15);
+    box-shadow: 0 0 0 2px rgba(29, 112, 184, 0.2);
 }
-textarea {
-    resize: vertical;
-    min-height: 130px;
-}
+textarea { resize: vertical; min-height: 90px; }
 
-/* Buttons */
+/* الأزرار Compact Buttons */
 .btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 10px 20px;
+    padding: 7px 15px;
     border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.2s ease;
-    gap: 6px;
 }
-.btn-primary {
-    background: var(--primary);
-    color: #ffffff !important;
-}
-.btn-primary:hover {
-    background: var(--primary-hover);
-    transform: translateY(-1px);
-}
-.btn-success {
-    background: var(--success);
-    color: #ffffff !important;
-}
-.btn-success:hover {
-    background: #059669;
-}
-.btn-danger {
-    background: var(--danger);
-    color: #ffffff !important;
-}
-.btn-danger:hover {
-    background: #dc2626;
-}
-.btn-secondary {
-    background: #64748b;
-    color: #ffffff !important;
-}
-.btn-secondary:hover {
-    background: #475569;
-}
+.btn-primary { background: var(--primary); color: #ffffff !important; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success); color: #ffffff !important; }
+.btn-danger { background: var(--danger); color: #ffffff !important; }
+.btn-secondary { background: #64748b; color: #ffffff !important; }
 
-/* Tables & Wrappers */
-.table-wrap {
-    overflow-x: auto;
-    width: 100%;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
-th, td {
-    padding: 14px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.92rem;
-}
-th {
-    background: #f8fafc;
-    font-weight: 600;
-    color: #475569;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.5px;
-}
-tr:hover {
-    background-color: #f8fafc;
-}
+/* الجداول والشارات */
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
+th { background: #f8fafc; color: #475569; font-weight: 600; }
 
-/* Badges & Counters (حل مشكلة الخط الأسود في المربع الكحلي) */
-.badge {
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    display: inline-block;
-}
-.badge-open {
-    background: #dcfce7;
-    color: #15803d;
-    border: 1px solid #bbf7d0;
-}
-.badge-in-progress {
-    background: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
-}
-.badge-closed {
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #cbd5e1;
-}
-/* حل مشكلة صندوق التذاكر في الآدمن */
+.badge { padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+.badge-open { background: #dcfce7; color: #15803d; }
+.badge-in-progress { background: #e0f2fe; color: #0369a1; }
+.badge-closed { background: #f1f5f9; color: #475569; }
+
+/* حل مشكلة لون النص في عداد التذاكر */
 .badge-count {
     background: #0b3c5d !important;
     color: #ffffff !important;
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 0.9rem;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
     font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid rgba(255,255,255,0.2);
 }
 
-/* Alerts */
-.alert {
-    padding: 14px 18px;
-    border-radius: 8px;
-    margin-bottom: 22px;
-    font-size: 0.93rem;
-}
-.alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-.alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
-
-/* Filter Box */
-.filter-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    padding: 18px;
-    border-radius: 10px;
-    margin-bottom: 24px;
-    display: flex;
-    gap: 16px;
-    align-items: flex-end;
-    flex-wrap: wrap;
-}
-
-/* Footer (ملتصق دائماً بالأسفل) */
+/* الفوتر ملتصق بالأسفل */
 footer {
     background: #ffffff;
     border-top: 1px solid var(--border);
-    padding: 20px 0;
+    padding: 12px 0;
     text-align: center;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     flex-shrink: 0;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .container { width: 94%; }
-    .card { padding: 18px; }
-    .navbar .container { flex-direction: column; align-items: flex-start; }
-    .nav-links { width: 100%; justify-content: space-between; }
-    .filter-box { flex-direction: column; align-items: stretch; }
 }

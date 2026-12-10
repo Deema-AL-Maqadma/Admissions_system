@@ -1,42 +1,38 @@
 <?php
 require_once __DIR__ . '/Ticket.php';
 
-/**
- * TicketReply Class
- * Handles threaded replies and enforces reply-rejection on closed tickets.
- */
+// كلاس إدارة ردود التذاكر والمحادثة وضوابط الإغلاق
 class TicketReply {
-    private $conn;
-    private $table = "ticket_replies";
+    private PDO $db;
+    private string $table = "ticket_replies";
 
-    public function __construct($db) {
-        $this->conn = $db;
+    // دالة البناء لتهيئة كائن الاتصال
+    public function __construct(PDO $db) {
+        $this->db = $db;
     }
 
-    // إضافة رد مع التحقق من حالة التذكرة
-    public function addReply($ticketId, $userId, $userRole, $replyText) {
-        $ticketModel = new Ticket($this->conn);
-        $ticket = $ticketModel->findById($ticketId);
+    // دالة إضافة رد جديد والتحقق من عدم إغلاق التذكرة وتحديث الحالة
+    public function add(int $ticketId, int $userId, string $userRole, string $replyText): bool {
+        $ticketModel = new Ticket($this->db);
+        $ticket = $ticketModel->getById($ticketId);
 
         if (!$ticket) {
-            throw new Exception("التذكرة غير موجودة!");
+            throw new Exception("التذكرة المطلوبة غير موجودة!");
         }
 
-        // شرط المشروع: السيرفر يرفض أي رد إذا كانت التذكرة مغلقة
         if ($ticket['status'] === 'Closed') {
-            throw new Exception("عذراً، هذه التذكرة مغلقة نهائياً ولا يمكن إضافة ردود جديدة إليها.");
+            throw new Exception("التذكرة مغلقة نهائياً؛ لا يمكن إرسال ردود جديدة.");
         }
 
-        // إدراج الرد في قاعدة البيانات
-        $query = "INSERT INTO " . $this->table . " (ticket_id, user_id, reply_text) 
-                  VALUES (:ticket_id, :user_id, :reply_text)";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':ticket_id', $ticketId);
-        $stmt->bindParam(':user_id', $userId);
-        $stmt->bindParam(':reply_text', $replyText);
+        $query = "INSERT INTO {$this->table} (ticket_id, user_id, reply_text) VALUES (:ticket_id, :user_id, :reply_text)";
+        $stmt = $this->db->prepare($query);
+        $success = $stmt->execute([
+            ':ticket_id'  => $ticketId,
+            ':user_id'    => $userId,
+            ':reply_text' => $replyText,
+        ]);
 
-        if ($stmt->execute()) {
-            // شرط المشروع: أول رد من موظف القبول يحول الحالة تلقائياً إلى In Progress
+        if ($success) {
             if ($userRole === 'admin' && $ticket['status'] === 'Open') {
                 $ticketModel->setStatus($ticketId, 'In Progress');
             }
@@ -45,16 +41,15 @@ class TicketReply {
         return false;
     }
 
-    // جلب كل الردود مرتبة زمنياً مع بيانات صاحب الرد
-    public function getRepliesByTicket($ticketId) {
+    // دالة استرجاع المحادثة مرتبة زمنياً من الأقدم إلى الأحدث
+    public function getThread(int $ticketId): array {
         $query = "SELECT r.*, u.first_name, u.last_name, u.role 
-                  FROM " . $this->table . " r 
+                  FROM {$this->table} r 
                   JOIN users u ON r.user_id = u.id 
                   WHERE r.ticket_id = :ticket_id 
                   ORDER BY r.created_at ASC";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':ticket_id', $ticketId);
-        $stmt->execute();
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':ticket_id' => $ticketId]);
         return $stmt->fetchAll();
     }
 }

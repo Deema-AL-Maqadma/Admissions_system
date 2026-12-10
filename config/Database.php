@@ -1,33 +1,38 @@
+
 <?php
 /**
- * Database Connection Class using PDO
- * Project: Student Admissions Inquiry System - Al-Aqsa University
+ * =========================================================================
+ * Project: Student Admissions Inquiry System
+ * Course: Web Programming II (ITCS3316) - First Semester 2026/2027
+ * University: Al-Aqsa University - Gaza
+ * Instructor: Eng. Khaled M. Almunirawi
+ * Student: Deema Mohammed AL-Maqadma (2320230766)
+ * =========================================================================
  */
-class Database {
-    private $host = "localhost";
-    private $db_name = "admissions_db";
-    private $username = "root";
-    private $password = "";
-    private $conn = null;
 
-    public function getConnection() {
-        if ($this->conn === null) {
+// كلاس إدارة الاتصال بقاعدة البيانات عبر PDO
+class Database {
+    private string $host = "localhost";
+    private string $dbName = "admissions_db";
+    private string $username = "root";
+    private string $password = "";
+    private ?PDO $connection = null;
+
+    // دالة إنشاء وإرجاع كائن الاتصال الآمن بقاعدة البيانات
+    public function getConnection(): PDO {
+        if ($this->connection === null) {
             try {
-                $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4";
-                
-                // إعدادات PDO لضمان أقصى حماية واستعلامات مجهزة
+                $dsn = "mysql:host={$this->host};dbname={$this->dbName};charset=utf8mb4";
                 $options = [
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES   => false, // حماية كاملة من SQL Injection
+                    PDO::ATTR_EMULATE_PREPARES   => false,
                 ];
-
-                $this->conn = new PDO($dsn, $this->username, $this->password, $options);
+                $this->connection = new PDO($dsn, $this->username, $this->password, $options);
             } catch (PDOException $e) {
-                // إيقاف البرنامج مع رسالة خطأ آمنة
-                die("Database Connection Error: " . $e->getMessage());
+                die("خطأ في الاتصال بقاعدة البيانات: " . $e->getMessage());
             }
         }
-        return $this->conn;
+        return $this->connection;
     }
 }
